@@ -4497,6 +4497,69 @@ App.Shifts = {
         .foot{margin-top:16px;font-size:10px;color:#94a3b8}
         @media print{ .noprint{display:none} body{margin:10mm} }
       </style></head><body>
+
+<div id="login-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%; background:#f0f2f5; z-index:999999; display:flex; justify-content:center; align-items:center; font-family:Sans-Serif;">
+  <div style="background:white; padding:30px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); width:100%; max-width:360px; text-align:center;">
+    <h2 style="color:#1a73e8; margin-bottom:10px; font-size:24px;">Control de Acceso</h2>
+    <p style="color:#5f6368; font-size:14px; margin-bottom:20px;">Identifícate para acceder a la gestión del centro</p>
+    <div id="login-error" style="color:#d93025; background:#fce8e6; padding:8px; border-radius:6px; font-size:13px; margin-bottom:15px; display:none;"></div>
+    <input type="email" id="login-email" placeholder="Correo electrónico" style="width:100%; padding:12px; margin-bottom:12px; border:1px solid #dadce0; border-radius:6px; box-sizing:border-box; font-size:14px;">
+    <input type="password" id="login-password" placeholder="Contraseña" style="width:100%; padding:12px; margin-bottom:20px; border:1px solid #dadce0; border-radius:6px; box-sizing:border-box; font-size:14px;">
+    <button id="btn-login" style="width:100%; padding:12px; background:#1a73e8; color:white; border:none; border-radius:6px; font-size:14px; font-weight:bold; cursor:pointer;">Iniciar Sesión</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+  // Tus credenciales exactas de Firebase
+  const firebaseConfig = {
+    apiKey: "AIzaSyD3ajy8mKBpNSstLIJN_EFaZrju-ZSHDUE",
+    authDomain: "gestion-hospitalaria-cbc97.firebaseapp.com",
+    projectId: "gestion-hospitalaria-cbc97",
+    storageBucket: "gestion-hospitalaria-cbc97.firebasestorage.app",
+    messagingSenderId: "522569660665",
+    appId: "1:522569660665:web:a636f33bad1abb4c6bca28",
+    measurementId: "G-8PK3XHMBQ9"
+  };
+
+  // Inicializar Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  const loginOverlay = document.getElementById('login-overlay');
+  const loginError = document.getElementById('login-error');
+  const btnLogin = document.getElementById('btn-login');
+
+  // Comprobar si ya está logueado
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      loginOverlay.style.display = 'none'; // Quitar candado si es válido
+    } else {
+      loginOverlay.style.display = 'flex'; // Mostrar candado si no está logueado
+    }
+  });
+
+  // Evento del botón de login
+  btnLogin.addEventListener('click', () => {
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    loginError.style.display = 'none';
+
+    signInWithEmailAndPassword(auth, email, password)
+      .catch((error) => {
+        loginError.innerText = "Usuario o contraseña incorrectos.";
+        loginError.style.display = 'block';
+      });
+  });
+</script>
+
+
+
+
+
+      
       <div class="hdr"><h1>Calendario laboral · ${esc(fullName(u))}</h1>
         <p class="sub">${esc(App.Cache.categoria(u.categoriaId)?.nombre||'')} · ${MESES[month]} ${year}${u.extension?` · ext. ${esc(u.extension)}`:''}</p></div>
       <div class="dow">${DOWL.map(d=>`<div>${d}</div>`).join('')}</div>
